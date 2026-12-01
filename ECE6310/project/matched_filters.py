@@ -50,7 +50,7 @@ def matched_filter():
     plt.show()
     
     # add noise
-    noise_std = 0.15
+    noise_std = 0.5
     n_t = np.random.normal(0, noise_std, len(t))
     rx_noisy = rx + n_t
     
@@ -121,6 +121,34 @@ def matched_filter():
     plt.title("Range Detection")
     plt.grid()
     plt.show()
+    
+    #################
+    # SNR calculations
+    print(f"\nSNR information with a noise std of {noise_std}")
+    signal_power = np.mean(rx[rx!=0]**2)
+    noise_power = np.mean(n_t**2)
+    snr_in = signal_power / noise_power
+    snr_in_dB = 10 * np.log10(snr_in)
+    
+    print(f"Input SNR: {snr_in_dB:.2f} dB")
+    
+    peak_index = np.argmax(mf_output)
+    peak_power = mf_output[peak_index]**2
+    
+    # Exclude samples near the target peak
+    noise_region = np.ones(len(mf_output), dtype=bool)
+    noise_region[max(0, peak_index-200):peak_index+201] = False
+    
+    noise_power_out = np.mean(mf_output[noise_region]**2)
+    
+    snr_out = peak_power / noise_power_out
+    snr_out_dB = 10 * np.log10(snr_out)
+    
+    print(f"Output SNR: {snr_out_dB:.2f} dB")
+    
+    processing_gain = snr_out_dB - snr_in_dB
+
+    print(f"Processing Gain: {processing_gain:.2f} dB")
     
     
 
