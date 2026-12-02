@@ -50,7 +50,7 @@ def matched_filter():
     plt.show()
     
     # add noise
-    noise_std = 0.5
+    noise_std = 0.15
     n_t = np.random.normal(0, noise_std, len(t))
     rx_noisy = rx + n_t
     
